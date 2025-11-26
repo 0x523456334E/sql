@@ -1,0 +1,260 @@
+------------------------------------------------------------
+-- CUSTOMER
+------------------------------------------------------------
+CREATE TABLE CUSTOMER (
+    CUSTOMERID  NUMBER(10)    NOT NULL,
+    FIRSTNAME   VARCHAR2(30)  NOT NULL,
+    LASTNAME    VARCHAR2(30)  NOT NULL,
+    ADDRESS     VARCHAR2(100) NOT NULL,
+    PHONE       VARCHAR2(20),
+    CONSTRAINT PK_CUSTOMER PRIMARY KEY (CUSTOMERID)
+);
+
+------------------------------------------------------------
+-- MOVIE
+------------------------------------------------------------
+CREATE TABLE MOVIE (
+    MOVIEID      NUMBER(10)    NOT NULL,
+    TITLE        VARCHAR2(100) NOT NULL,
+    GENRE        VARCHAR2(30),
+    RELEASEYEAR  NUMBER(4),
+    RATING       VARCHAR2(10),
+    CONSTRAINT PK_MOVIE PRIMARY KEY (MOVIEID)
+);
+
+------------------------------------------------------------
+-- FORMAT
+------------------------------------------------------------
+CREATE TABLE FORMAT (
+    FORMATID    NUMBER(10)   NOT NULL,
+    FORMATTYPE  VARCHAR2(20) NOT NULL,
+    CONSTRAINT PK_FORMAT PRIMARY KEY (FORMATID)
+);
+
+------------------------------------------------------------
+-- DISTRIBUTOR
+------------------------------------------------------------
+CREATE TABLE DISTRIBUTOR (
+    DISTRIBUTORID    NUMBER(10)   NOT NULL,
+    DISTRIBUTORNAME  VARCHAR2(80) NOT NULL,
+    CONTACTPHONE     VARCHAR2(20),
+    CONSTRAINT PK_DISTRIBUTOR PRIMARY KEY (DISTRIBUTORID)
+);
+
+------------------------------------------------------------
+-- INVENTORYITEM
+------------------------------------------------------------
+CREATE TABLE INVENTORYITEM (
+    INVENTORYID               NUMBER(10) NOT NULL,
+    MOVIEID                   NUMBER(10) NOT NULL,
+    FORMATID                  NUMBER(10) NOT NULL,
+    DISTRIBUTORID             NUMBER(10) NOT NULL,
+    DISTRIBUTORSERIALNUMBER   VARCHAR2(40),
+    WHOLESALECOST             NUMBER(8,2),
+    CONSTRAINT PK_INVENTORYITEM PRIMARY KEY (INVENTORYID),
+    CONSTRAINT FK_INV_MOVIE FOREIGN KEY (MOVIEID)
+        REFERENCES MOVIE (MOVIEID),
+    CONSTRAINT FK_INV_FORMAT FOREIGN KEY (FORMATID)
+        REFERENCES FORMAT (FORMATID),
+    CONSTRAINT FK_INV_DISTRIBUTOR FOREIGN KEY (DISTRIBUTORID)
+        REFERENCES DISTRIBUTOR (DISTRIBUTORID)
+);
+
+------------------------------------------------------------
+-- RENTAL
+------------------------------------------------------------
+CREATE TABLE RENTAL (
+    RENTALID     NUMBER(10) NOT NULL,
+    CUSTOMERID   NUMBER(10) NOT NULL,
+    INVENTORYID  NUMBER(10) NOT NULL,
+    RENTALDATE   DATE       NOT NULL,
+    RETURNDATE   DATE,
+    LATEFEE      NUMBER(8,2),
+    DAMAGEFEE    NUMBER(8,2),
+    TAXAMOUNT    NUMBER(8,2),
+    CONSTRAINT PK_RENTAL PRIMARY KEY (RENTALID),
+    CONSTRAINT FK_RENTAL_CUSTOMER FOREIGN KEY (CUSTOMERID)
+        REFERENCES CUSTOMER (CUSTOMERID),
+    CONSTRAINT FK_RENTAL_INVENTORY FOREIGN KEY (INVENTORYID)
+        REFERENCES INVENTORYITEM (INVENTORYID)
+);
+
+------------------------------------------------------------
+-- PERSON
+------------------------------------------------------------
+CREATE TABLE PERSON (
+    PERSONID    NUMBER(10)    NOT NULL,
+    PERSONNAME  VARCHAR2(80)  NOT NULL,
+    ROLETYPE    VARCHAR2(30),
+    CONSTRAINT PK_PERSON PRIMARY KEY (PERSONID)
+);
+
+------------------------------------------------------------
+-- MOVIE_PERSON
+------------------------------------------------------------
+CREATE TABLE MOVIE_PERSON (
+    MOVIEID   NUMBER(10) NOT NULL,
+    PERSONID  NUMBER(10) NOT NULL,
+    CONSTRAINT PK_MOVIE_PERSON PRIMARY KEY (MOVIEID, PERSONID),
+    CONSTRAINT FK_MP_MOVIE FOREIGN KEY (MOVIEID)
+        REFERENCES MOVIE (MOVIEID),
+    CONSTRAINT FK_MP_PERSON FOREIGN KEY (PERSONID)
+        REFERENCES PERSON (PERSONID)
+);
+
+------------------------------------------------------------
+-- AWARD
+------------------------------------------------------------
+CREATE TABLE AWARD (
+    AWARDID    NUMBER(10)    NOT NULL,
+    AWARDTYPE  VARCHAR2(50)  NOT NULL,
+    CATEGORY   VARCHAR2(50),
+    YEARWON    NUMBER(4),
+    CONSTRAINT PK_AWARD PRIMARY KEY (AWARDID)
+);
+
+------------------------------------------------------------
+-- MOVIE_AWARD
+------------------------------------------------------------
+CREATE TABLE MOVIE_AWARD (
+    MOVIEID  NUMBER(10) NOT NULL,
+    AWARDID  NUMBER(10) NOT NULL,
+    CONSTRAINT PK_MOVIE_AWARD PRIMARY KEY (MOVIEID, AWARDID),
+    CONSTRAINT FK_MA_MOVIE FOREIGN KEY (MOVIEID)
+        REFERENCES MOVIE (MOVIEID),
+    CONSTRAINT FK_MA_AWARD FOREIGN KEY (AWARDID)
+        REFERENCES AWARD (AWARDID)
+);
+
+
+
+
+
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE MOVIE_AWARD CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE MOVIE_PERSON CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE RENTAL CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE INVENTORYITEM CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE AWARD CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE PERSON CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE MOVIE CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE FORMAT CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE DISTRIBUTOR CASCADE CONSTRAINTS';
+    EXECUTE IMMEDIATE 'DROP TABLE CUSTOMER CASCADE CONSTRAINTS';
+EXCEPTION
+    WHEN OTHERS THEN NULL;
+END;
+
+
+
+
+DELETE FROM MOVIE_AWARD;
+DELETE FROM MOVIE_PERSON;
+DELETE FROM RENTAL;
+DELETE FROM INVENTORYITEM;
+DELETE FROM AWARD;
+DELETE FROM PERSON;
+DELETE FROM MOVIE;
+DELETE FROM FORMAT;
+DELETE FROM DISTRIBUTOR;
+DELETE FROM CUSTOMER;
+
+------------------------------------------------------------
+-- CUSTOMERS
+------------------------------------------------------------
+INSERT INTO CUSTOMER VALUES (1, 'Alice', 'Smith', '101 Main St, Baltimore, MD', '410-555-1001');
+INSERT INTO CUSTOMER VALUES (2, 'Bob', 'Johnson', '202 Oak Ave, Towson, MD', '410-555-1002');
+INSERT INTO CUSTOMER VALUES (3, 'Carla', 'Davis', '303 Pine Rd, Baltimore, MD', '410-555-1003');
+INSERT INTO CUSTOMER VALUES (4, 'David', 'Lee', '404 Elm St, Catonsville, MD', '410-555-1004');
+INSERT INTO CUSTOMER VALUES (5, 'Emma', 'Wilson', '505 Maple Dr, Baltimore, MD', '410-555-1005');
+
+------------------------------------------------------------
+-- MOVIES
+------------------------------------------------------------
+INSERT INTO MOVIE VALUES (1, 'Space Adventures', 'Sci-Fi', 2015, 'PG');
+INSERT INTO MOVIE VALUES (2, 'Romance in Paris', 'Romance', 2018, 'PG-13');
+INSERT INTO MOVIE VALUES (3, 'Laugh Out Loud', 'Comedy', 2020, 'PG');
+INSERT INTO MOVIE VALUES (4, 'Haunted Manor', 'Horror', 2012, 'R');
+INSERT INTO MOVIE VALUES (5, 'Fast Streets', 'Action', 2019, 'PG-13');
+
+------------------------------------------------------------
+-- FORMAT
+------------------------------------------------------------
+INSERT INTO FORMAT VALUES (1, 'DVD');
+INSERT INTO FORMAT VALUES (2, 'Blu-Ray');
+INSERT INTO FORMAT VALUES (3, 'Digital');
+
+------------------------------------------------------------
+-- DISTRIBUTOR
+------------------------------------------------------------
+INSERT INTO DISTRIBUTOR VALUES (1, 'Prime Video Supply', '800-555-2001');
+INSERT INTO DISTRIBUTOR VALUES (2, 'Classic Film Distributors', '800-555-2002');
+INSERT INTO DISTRIBUTOR VALUES (3, 'Family Fun Media', '800-555-2003');
+INSERT INTO DISTRIBUTOR VALUES (4, 'Indie Flicks Co', '800-555-2004');
+INSERT INTO DISTRIBUTOR VALUES (5, 'Action Hits Unlimited', '800-555-2005');
+
+------------------------------------------------------------
+-- INVENTORYITEM
+------------------------------------------------------------
+INSERT INTO INVENTORYITEM VALUES (1, 1, 1, 1, 'PVS-SPACE-001', 9.99);
+INSERT INTO INVENTORYITEM VALUES (2, 2, 1, 2, 'CFD-ROM-002', 8.50);
+INSERT INTO INVENTORYITEM VALUES (3, 3, 2, 3, 'FFM-LOL-003', 7.75);
+INSERT INTO INVENTORYITEM VALUES (4, 4, 1, 4, 'IFC-HM-004', 6.95);
+INSERT INTO INVENTORYITEM VALUES (5, 5, 3, 5, 'AHU-FS-005', 11.25);
+
+------------------------------------------------------------
+-- RENTAL
+------------------------------------------------------------
+INSERT INTO RENTAL VALUES (1, 1, 1, SYSDATE - 5, SYSDATE - 3, 0, 0, 0.75);
+INSERT INTO RENTAL VALUES (2, 2, 2, SYSDATE - 20, SYSDATE - 18, 1.00, 0, 0.60);
+INSERT INTO RENTAL VALUES (3, 3, 3, SYSDATE - 40, SYSDATE - 37, 0, 0, 0.55);
+INSERT INTO RENTAL VALUES (4, 4, 4, SYSDATE - 2, NULL, 0, 0, 0.85);
+INSERT INTO RENTAL VALUES (5, 5, 5, SYSDATE - 10, SYSDATE - 8, 0, 2.00, 0.70);
+
+COMMIT;
+
+
+------------------------------------------------------------
+-- 1) CUSTOMER LIST
+------------------------------------------------------------
+SELECT CUSTOMERID AS ACCOUNTNUMBER, FIRSTNAME, LASTNAME, ADDRESS, PHONE
+FROM CUSTOMER
+ORDER BY CUSTOMERID;
+
+------------------------------------------------------------
+-- 2) MOVIES RENTED WITHIN 30 DAYS
+------------------------------------------------------------
+SELECT r.RENTALID, r.RENTALDATE,
+       c.FIRSTNAME || ' ' || c.LASTNAME AS CUSTOMERNAME,
+       m.TITLE
+FROM RENTAL r
+JOIN CUSTOMER c ON r.CUSTOMERID = c.CUSTOMERID
+JOIN INVENTORYITEM i ON r.INVENTORYID = i.INVENTORYID
+JOIN MOVIE m ON i.MOVIEID = m.MOVIEID
+WHERE r.RENTALDATE >= SYSDATE - 30
+ORDER BY r.RENTALDATE;
+
+------------------------------------------------------------
+-- 3) DISTRIBUTORS SORTED BY NAME
+------------------------------------------------------------
+SELECT *
+FROM DISTRIBUTOR
+ORDER BY DISTRIBUTORNAME;
+
+------------------------------------------------------------
+-- 4) UPDATE CUSTOMER LAST NAME
+------------------------------------------------------------
+UPDATE CUSTOMER
+SET LASTNAME = 'Taylor'
+WHERE CUSTOMERID = 1;
+
+SELECT * FROM CUSTOMER WHERE CUSTOMERID = 1;
+
+------------------------------------------------------------
+-- 5) DELETE CUSTOMER RECORD
+------------------------------------------------------------
+DELETE FROM CUSTOMER
+WHERE CUSTOMERID = 5;
+
+SELECT * FROM CUSTOMER WHERE CUSTOMERID = 5;
